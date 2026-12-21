@@ -92,3 +92,11 @@
 | `tests/ci/detail.spec.ts` | TC-DETAIL-003~008, TC-DETAIL-013, TC-UUID-001, TC-UUID-002 |
 | `tests/ci/wishlist.spec.ts` | TC-WISH-001~005, TC-WISH-012, TC-WISH-013 |
 | `tests/ci/auth-register.spec.ts` | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-REG-001~004 |
+
+## Azure Static Web Apps 배포 및 로그인 설정
+
+- `public/staticwebapp.config.json`은 Vite 빌드 시 `dist/` 루트로 복사되며, `/index.html`로 SPA 경로를 재작성해 `/auth`, `/wishlist`, `/items/:itemid` 직접 접속과 새로고침을 지원한다.
+- `.github/workflows/ci.yml`은 `main` 브랜치 push에서 빌드된 `dist/`를 `Azure/static-web-apps-deploy@v1`로 배포한다. 배포 대상은 `app_location: dist`이며, 별도 재빌드는 하지 않는다.
+- GitHub 저장소의 **Settings → Secrets and variables → Actions → Variables**에 `VITE_SUPABASE_URL`(Supabase 프로젝트 URL)과 `VITE_SUPABASE_PUBLISHABLE_KEY`(브라우저용 publishable/anon 키)를 설정한다. 둘 다 Vite 빌드 시 브라우저 번들에 포함되므로 `service_role` 키를 사용하지 않는다.
+- 같은 설정의 **Secrets**에 Azure Static Web Apps의 배포 토큰을 `SWA_TOKEN`으로 등록한다.
+- Supabase **Authentication → URL Configuration**의 Site URL에는 Azure 사이트 주소를 설정하고, Redirect URLs에는 해당 사이트 주소와 필요한 개발용 주소를 허용한다. 회원가입 확인 메일의 기본 리다이렉트 주소도 이 Site URL을 따른다.
