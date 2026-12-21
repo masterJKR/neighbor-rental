@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getAuthErrorMessage } from '../utils/authErrors'
+import { mapToLabCategory } from '../utils/labItemCategory'
 import Footer from './Footer'
 import Header from './Header'
 
@@ -122,17 +123,48 @@ export default function RegisterItemPage() {
       const {
         data: { publicUrl },
       } = supabaseClient.storage.from(STORAGE_BUCKET_NAME).getPublicUrl(storagePath)
+      const itemId = crypto.randomUUID()
+      const itemName = values.item_name.trim()
+      const description = values.description.trim()
+      const dailyPrice = Number(values.daily_price)
+      const { error: labItemError } = await supabaseClient
+        .from('lab_items')
+        .insert({
+          id: itemId,
+          owner_id: currentUser.id,
+          item_name: itemName,
+          category: mapToLabCategory(values.category_id),
+          condition: values.condition,
+          daily_price: dailyPrice,
+          description,
+          image_url: publicUrl,
+        })
+
+      if (labItemError) {
+        throw new Error(`대여용 물품 저장에 실패했습니다: ${labItemError.message}`)
+      }
+
       const { error: insertError } = await supabaseClient.from('rental_items').insert({
-        item_id: crypto.randomUUID(),
-        item_name: values.item_name.trim(),
+        item_id: itemId,
+        item_name: itemName,
         category_id: values.category_id,
-        description: values.description.trim(),
+        description,
         condition: values.condition,
-        daily_price: Number(values.daily_price),
+        daily_price: dailyPrice,
         image_url: publicUrl,
         user_id: currentUser.id,
       })
       if (insertError) {
+        const { error: rollbackError } = await supabaseClient
+          .from('lab_items')
+          .delete()
+          .eq('id', itemId)
+          .eq('owner_id', currentUser.id)
+        if (rollbackError) {
+          throw new Error(
+            `물품 저장에 실패했습니다: ${insertError.message}. 대여용 물품 롤백도 실패했습니다: ${rollbackError.message}`,
+          )
+        }
         throw new Error(`물품 저장에 실패했습니다: ${insertError.message}`)
       }
 

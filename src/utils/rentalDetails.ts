@@ -16,6 +16,7 @@ function isRentalStatus(value: string): value is RentalStatus {
 
 export type RentalItemRow = {
   item_id: string
+  user_id?: string | null
   item_name: string
   category_id: string
   description: string
@@ -31,6 +32,7 @@ export function mapRentalItemRow(row: RentalItemRow): RentalDetailRecord {
 
   return {
     itemid: row.item_id,
+    owner_id: row.user_id ?? null,
     item_name: row.item_name,
     category_id: row.category_id,
     description: row.description,

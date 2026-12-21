@@ -1,5 +1,15 @@
 import { test, expect } from './support/test'
 import { imageFileFixture } from './support/fixtures'
+import { mapToLabCategory } from '../../src/utils/labItemCategory'
+
+test('lab_items 카테고리를 CHECK 허용 값으로 매핑한다', () => {
+  expect(
+    ['TOOL', 'CAMPING', 'HOME', 'ETC', 'APPLIANCE', 'ELECTRONICS'].map(
+      mapToLabCategory,
+    ),
+  ).toEqual(['공구', '캠핑·레저', '생활용품', '기타', '기타', '기타'])
+  expect(mapToLabCategory('unknown')).toBe('기타')
+})
 
 async function signIn(page: import('@playwright/test').Page) {
   await page.goto('/auth')
@@ -146,14 +156,41 @@ test('TC-REG-003 | 로그인 사용자는 유효한 물품을 등록할 수 있�
     '물품이 성공적으로 등록되었습니다.',
   )
   expect(supabase.requests.storage).toHaveLength(1)
-  expect(
-    supabase.requests.rest.filter((request) => request.method === 'POST'),
-  ).toHaveLength(1)
-  expect(supabase.insertedRows[0]).toMatchObject({
+  const labItemInsert = supabase.requests.rest.find(
+    (request) =>
+      request.method === 'POST' &&
+      new URL(request.url).pathname.endsWith('/lab_items'),
+  )
+  const rentalItemInsert = supabase.requests.rest.find(
+    (request) =>
+      request.method === 'POST' &&
+      new URL(request.url).pathname.endsWith('/rental_items'),
+  )
+  expect(labItemInsert).toBeDefined()
+  expect(rentalItemInsert).toBeDefined()
+  const labItem = JSON.parse(labItemInsert?.body ?? '{}')
+  const rentalItem = JSON.parse(rentalItemInsert?.body ?? '{}')
+  expect(labItem).toMatchObject({
+    owner_id: 'a6e2d445-8eed-471a-9c4a-9cb1da8fdb1a',
+    item_name: 'CI 테스트 물품',
+    category: '공구',
+    condition: '양호',
+    daily_price: 1,
+  })
+  expect(rentalItem).toMatchObject({
+    item_id: labItem.id,
     item_name: 'CI 테스트 물품',
     category_id: 'TOOL',
     daily_price: 1,
   })
+
+  await page.evaluate((itemId) => {
+    localStorage.setItem('gakkai_wishlist', JSON.stringify([itemId]))
+  }, rentalItem.item_id)
+  await page.goto('/wishlist')
+  await expect(page.getByText('CI 테스트 물품', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '대여 신청' }).click()
+  await expect(page).toHaveURL('/rentals')
 })
 
 test('TC-REG-004 | Storage 업로드 실패와 DB 저장 실패를 안내한다', async ({
@@ -181,6 +218,30 @@ test('TC-REG-004 | Storage 업로드 실패와 DB 저장 실패를 안내한다'
   )
   expect(supabase.requests.storage).toHaveLength(2)
   expect(
-    supabase.requests.rest.filter((request) => request.method === 'POST'),
+    supabase.requests.rest.filter(
+      (request) =>
+        request.method === 'POST' &&
+        new URL(request.url).pathname.endsWith('/rental_items'),
+    ),
   ).toHaveLength(1)
+  expect(
+    supabase.requests.rest.some(
+      (request) =>
+        request.method === 'DELETE' &&
+        new URL(request.url).pathname.endsWith('/lab_items'),
+    ),
+  ).toBe(true)
+  expect(supabase.labItems).toHaveLength(3)
+
+  supabase.insertFailure = false
+  supabase.labItemInsertFailure = true
+  await page.getByRole('button', { name: '물품 등록하기' }).click()
+  await expect(page.getByRole('alert')).toContainText(
+    '대여용 물품 저장에 실패했습니다: mock lab item insert failed',
+  )
+  expect(supabase.requests.rest.filter(
+    (request) =>
+      request.method === 'POST' &&
+      new URL(request.url).pathname.endsWith('/rental_items'),
+  )).toHaveLength(1)
 })

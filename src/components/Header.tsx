@@ -7,7 +7,7 @@ import { getListReturnPath } from '../utils/navigation'
 
 const navigation = [
   { label: '물품 둘러보기', to: '/#items' },
-  { label: '대여 목록', to: '/#rentals' },
+  { label: '대여 목록', to: '/rentals' },
   { label: '물품 등록', to: '/register', className: 'nav-link--register' },
 ]
 
@@ -119,6 +119,15 @@ export default function Header() {
               {label}
             </Link>
           ))}
+          {user && (
+            <Link
+              className="nav-link"
+              to="/mypage"
+              onClick={closeMenu}
+            >
+              마이페이지
+            </Link>
+          )}
           {!isLoading &&
             (user ? (
               <>
