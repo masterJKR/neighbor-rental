@@ -12,6 +12,9 @@ import RegisterItemPage from './components/RegisterItemPage'
 import WishlistPage from './components/WishlistPage'
 import { AuthProvider } from './context/AuthProvider'
 import { WishlistProvider } from './context/WishlistProvider'
+import RentalsPage from './pages/RentalsPage'
+import MyPage from './pages/MyPage'
+import ReviewPage from './pages/ReviewPage'
 import { getRentalIllustration } from './utils/rentalDetails'
 import { getErrorMessage } from './utils/errorMessage'
 import type { NearbyItem, RentalCategory, RentalStatus, SearchFilters } from './types/rental'
@@ -193,6 +196,12 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/items/:itemid" element={<RentalDetailPage />} />
             <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/rentals" element={<RentalsPage />} />
+            <Route path="/mypage" element={<MyPage />} />
+            <Route
+              path="/rentals/:rentalId/review"
+              element={<ReviewPage />}
+            />
             <Route path="/register" element={<RegisterItemPage />} />
             <Route
               path="/auth"

@@ -5,12 +5,9 @@ import {
   type ReactNode,
 } from 'react'
 import type { RentalPeriod } from '../types/rental'
-import { findRentalDetail } from '../utils/rentalDetails'
 import { WishlistContext, type WishlistState } from './wishlistContext'
 
 const WISHLIST_KEY = 'gakkai_wishlist'
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 function readWishlist(): Omit<WishlistState, 'rentalPeriods'> {
   try {
@@ -70,7 +67,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (itemId: string) => {
-      if (!itemId.trim() || (!findRentalDetail(itemId) && !UUID_PATTERN.test(itemId))) {
+      if (!itemId.trim()) {
         setWishlist((current) => ({
           ...current,
           error: '유효하지 않은 물품은 희망 목록에 추가할 수 없습니다.',

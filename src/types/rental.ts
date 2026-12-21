@@ -61,9 +61,11 @@ export type RentalCardItem = {
 }
 
 export type RentalCondition = '새 상품 수준' | '양호' | '사용감 있음'
+export type LabItemCategory = '캠핑·레저' | '공구' | '생활용품' | '기타'
 
 export type RentalDetailRecord = {
   itemid: string
+  owner_id?: string | null
   item_name: string
   category_id: string
   description: string

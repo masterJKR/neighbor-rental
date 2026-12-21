@@ -7,11 +7,19 @@ export const itemIds = {
   camping: 'e3cc1a93-7536-41d1-8438-8a215b70d74c',
 } as const
 
+export const labItemIds = {
+  tool: 'd1cc1a93-7536-41d1-8438-8a215b70d74c',
+  electronics: 'd2cc1a93-7536-41d1-8438-8a215b70d74c',
+  camping: 'd3cc1a93-7536-41d1-8438-8a215b70d74c',
+} as const
+
+const fixtureOwnerId = 'b6e2d445-8eed-471a-9c4a-9cb1da8fdb1a'
 const imageUrl = (name: string) => `https://ci-images.invalid/${name}.svg`
 
 export const rentalItems: RentalItemRow[] = [
   {
     item_id: itemIds.tool,
+    user_id: fixtureOwnerId,
     item_name: '전동드릴',
     category_id: 'TOOL',
     description: '가정용 수리와 조립에 쓰는 전동드릴',
@@ -21,6 +29,7 @@ export const rentalItems: RentalItemRow[] = [
   },
   {
     item_id: itemIds.electronics,
+    user_id: fixtureOwnerId,
     item_name: '블루투스 스피커',
     category_id: 'ELECTRONICS',
     description: '휴대용 블루투스 스피커',
@@ -30,6 +39,7 @@ export const rentalItems: RentalItemRow[] = [
   },
   {
     item_id: itemIds.camping,
+    user_id: fixtureOwnerId,
     item_name: '캠핑 텐트',
     category_id: 'CAMPING',
     description: '2인용 경량 캠핑 텐트',
