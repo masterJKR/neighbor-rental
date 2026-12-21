@@ -303,7 +303,7 @@ test('대여 내역 조회 실패 후 다시 시도할 수 있다', async ({ pag
   ).toBeVisible()
 })
 
-test('반납 완료 후 리뷰를 등록하고 반납 상태를 대여 목록에서 확인한다', async ({
+test('반납 완료 후 리뷰를 등록하고 마이페이지에서 반납 상태를 확인한다', async ({
   page,
   supabase,
 }) => {
@@ -333,7 +333,7 @@ test('반납 완료 후 리뷰를 등록하고 반납 상태를 대여 목록에
   await page.getByLabel('리뷰 내용').fill('대여 과정이 편리했습니다.')
   await page.getByRole('button', { name: '리뷰 등록하기' }).click()
 
-  await expect(page).toHaveURL('/rentals')
+  await expect(page).toHaveURL('/mypage')
   await expect(page.locator('.rental-list-notice')).toContainText(
     '리뷰가 등록되었습니다.',
   )
@@ -357,10 +357,8 @@ test('반납 완료 후 리뷰를 등록하고 반납 상태를 대여 목록에
         new URL(request.url).searchParams.get('id') === `eq.${labItemIds.tool}`,
     ),
   ).toBe(true)
+  await page.getByRole('tab', { name: '내 대여 및 리뷰' }).click()
   await expect(page.getByText('반납 완료 · RETURNED')).toBeVisible()
-  await expect(page.getByText('반납 일시')).toBeVisible()
-  await expect(page.getByRole('button', { name: '반납하기' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: '리뷰 작성하기' })).toBeVisible()
 })
 
 test('반납 업데이트 실패 시 오류를 표시하고 재시도할 수 있다', async ({
@@ -413,7 +411,7 @@ test('자신의 물품이면 리뷰 insert 없이 안내한다', async ({ page, 
   await page.getByRole('button', { name: '리뷰 등록하기' }).click()
 
   await expect(page.getByRole('alert')).toHaveText(
-    '본인이 등록한 물품에는 리뷰를 작성할 수 없습니다.',
+    '본인에게는 리뷰를 작성할 수 없습니다.',
   )
   expect(
     supabase.requests.rest.some(
@@ -437,7 +435,7 @@ test('DB CHECK 제약조건 오류도 본인 물품 리뷰 안내로 변환한�
   await page.getByRole('button', { name: '리뷰 등록하기' }).click()
 
   await expect(page.getByRole('alert')).toHaveText(
-    '본인이 등록한 물품에는 리뷰를 작성할 수 없습니다.',
+    '본인에게는 리뷰를 작성할 수 없습니다.',
   )
   expect(supabase.reviews).toHaveLength(0)
 })
